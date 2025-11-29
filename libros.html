@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Libros - Biblioteca Digital</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/custom.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-book"></i> Biblioteca Digital
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="libros.html">
+                            <i class="fas fa-book"></i> Catálogo
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="prestamos.html">
+                            <i class="fas fa-exchange-alt"></i> Mis Préstamos
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown admin-only" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="fas fa-cog"></i> Administración
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="usuarios.html">
+                                <i class="fas fa-users"></i> Gestión de Usuarios
+                            </a></li>
+                            <li><a class="dropdown-item" href="libros.html?admin=true">
+                                <i class="fas fa-book-medical"></i> Gestión de Libros
+                            </a></li>
+                            <li><a class="dropdown-item" href="reportes.html">
+                                <i class="fas fa-chart-bar"></i> Reportes
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> 
+                            <span id="userName">Usuario</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="perfil.html">
+                                <i class="fas fa-user-edit"></i> Mi Perfil
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="app.logout()">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5 pt-4">
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h3 mb-1">
+                            <i class="fas fa-book text-primary me-2"></i>
+                            Catálogo de Libros
+                        </h1>
+                        <p class="text-muted mb-0" id="totalLibrosText">
+                            Explorando nuestra colección...
+                        </p>
+                    </div>
+                    <div class="admin-only" style="display: none;">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#agregarLibroModal">
+                            <i class="fas fa-plus"></i> Agregar Libro
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <!-- Search Bar -->
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-search"></i>
+                                    </span>
+                                    <input type="text" class="form-control" id="searchInput" 
+                                           placeholder="Buscar por título, autor, categoría...">
+                                    <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Category Filter -->
+                            <div class="col-md-3">
+                                <select class="form-select" id="categoryFilter">
+                                    <option value="">Todas las categorías</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Author Filter -->
+                            <div class="col-md-3">
+                                <select class="form-select" id="authorFilter">
+                                    <option value="">Todos los autores</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Books Grid -->
+        <div class="row">
+            <div class="col-12">
+                <div id="loadingBooks" class="text-center py-5">
+                    <div class="loading-spinner"></div>
+                    <p class="text-muted mt-2">Cargando catálogo...</p>
+                </div>
+                
+                <div id="booksGrid" class="row g-4" style="display: none;">
+                    <!-- Los libros se cargarán aquí dinámicamente -->
+                </div>
+                
+                <div id="noBooksFound" class="text-center py-5" style="display: none;">
+                    <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No se encontraron libros</h4>
+                    <p class="text-muted">Intenta con otros términos de búsqueda</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <nav aria-label="Paginación de libros">
+                    <ul class="pagination justify-content-center" id="pagination">
+                        <!-- La paginación se generará dinámicamente -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Book Modal (Admin Only) -->
+    <div class="modal fade" id="agregarLibroModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-book-medical"></i> Agregar Nuevo Libro
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="agregarLibroForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="titulo" class="form-label">Título *</label>
+                                <input type="text" class="form-control" id="titulo" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="autor" class="form-label">Autor *</label>
+                                <input type="text" class="form-control" id="autor" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="isbn" class="form-label">ISBN</label>
+                                <input type="text" class="form-control" id="isbn">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="categoria" class="form-label">Categoría *</label>
+                                <input type="text" class="form-control" id="categoria" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="descripcion" class="form-label">Descripción</label>
+                                <textarea class="form-control" id="descripcion" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="ejemplares" class="form-label">Ejemplares *</label>
+                                <input type="number" class="form-control" id="ejemplares" min="1" value="1" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="anioPublicacion" class="form-label">Año de Publicación</label>
+                                <input type="number" class="form-control" id="anioPublicacion" 
+                                       min="1000" max="2025">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="editorial" class="form-label">Editorial</label>
+                                <input type="text" class="form-control" id="editorial">
+                            </div>
+                        </div>
+                        <div class="alert alert-danger mt-3 d-none" id="formError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="guardarLibroBtn">
+                        <i class="fas fa-save"></i> Guardar Libro
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Details Modal -->
+    <div class="modal fade" id="detallesLibroModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detallesTitulo">Detalles del Libro</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="book-cover-large mb-3">
+                                <i class="fas fa-book fa-6x text-primary"></i>
+                            </div>
+                            <div class="availability-badge mb-3">
+                                <span class="badge bg-success" id="disponibilidadBadge">Disponible</span>
+                            </div>
+                            <button class="btn btn-primary w-100 mb-2" id="prestarBtn">
+                                <i class="fas fa-hand-holding"></i> Solicitar Préstamo
+                            </button>
+                            <button class="btn btn-outline-secondary w-100 admin-only" 
+                                    style="display: none;" id="editarLibroBtn">
+                                <i class="fas fa-edit"></i> Editar Libro
+                            </button>
+                        </div>
+                        <div class="col-md-8">
+                            <h4 id="detallesTituloLibro"></h4>
+                            <p class="text-muted" id="detallesAutor"></p>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <strong>ISBN:</strong>
+                                    <span id="detallesIsbn">N/A</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Categoría:</strong>
+                                    <span id="detallesCategoria"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <strong>Ejemplares:</strong>
+                                    <span id="detallesEjemplares"></span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Disponibles:</strong>
+                                    <span id="detallesDisponibles"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Descripción:</strong>
+                                <p id="detallesDescripcion" class="mt-1">Sin descripción disponible.</p>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Año:</strong>
+                                    <span id="detallesAnio">N/A</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Editorial:</strong>
+                                    <span id="detallesEditorial">N/A</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-book"></i> Biblioteca Digital</h5>
+                    <p class="mb-0">Sistema de gestión bibliotecaria</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">
+                        &copy; 2025 Biblioteca Digital. Todos los derechos reservados.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/libros.js"></script>
+</body>
+</html>

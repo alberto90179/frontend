@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Préstamos - Biblioteca Digital</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/custom.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-book"></i> Biblioteca Digital
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Alternar navegación" title="Alternar navegación">
+                <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Alternar navegación</span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="libros.html">
+                            <i class="fas fa-book"></i> Catálogo
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="prestamos.html">
+                            <i class="fas fa-exchange-alt"></i> Mis Préstamos
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown admin-only">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="fas fa-cog"></i> Administración
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="usuarios.html">
+                                <i class="fas fa-users"></i> Gestión de Usuarios
+                            </a></li>
+                            <li><a class="dropdown-item" href="libros.html?admin=true">
+                                <i class="fas fa-book-medical"></i> Gestión de Libros
+                            </a></li>
+                            <li><a class="dropdown-item" href="reportes.html">
+                                <i class="fas fa-chart-bar"></i> Reportes
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> 
+                            <span id="userName">Usuario</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="perfil.html">
+                                <i class="fas fa-user-edit"></i> Mi Perfil
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="app.logout()">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5 pt-4">
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h3 mb-1">
+                            <i class="fas fa-exchange-alt text-primary me-2"></i>
+                            Mis Préstamos
+                        </h1>
+                        <p class="text-muted mb-0" id="totalPrestamosText">
+                            Gestionando mis préstamos activos...
+                        </p>
+                    </div>
+                    <div class="admin-only d-none">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#nuevoPrestamoModal">
+                            <i class="fas fa-plus"></i> Nuevo Préstamo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <div class="dashboard-stat" id="prestamosActivos">0</div>
+                    <p class="text-muted mb-0">Préstamos Activos</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <div class="dashboard-stat" id="prestamosVencidos">0</div>
+                    <p class="text-muted mb-0">Préstamos Vencidos</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <div class="dashboard-stat" id="totalMultas">0</div>
+                    <p class="text-muted mb-0">Multas Pendientes</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <div class="dashboard-stat" id="historialTotal">0</div>
+                    <p class="text-muted mb-0">Total en Historial</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <ul class="nav nav-tabs" id="prestamosTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="activos-tab" data-bs-toggle="tab" 
+                                data-bs-target="#activos" type="button" role="tab">
+                            <i class="fas fa-clock me-2"></i>Préstamos Activos
+                            <span class="badge bg-primary ms-2" id="badgeActivos">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="vencidos-tab" data-bs-toggle="tab" 
+                                data-bs-target="#vencidos" type="button" role="tab">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Préstamos Vencidos
+                            <span class="badge bg-danger ms-2" id="badgeVencidos">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="historial-tab" data-bs-toggle="tab" 
+                                data-bs-target="#historial" type="button" role="tab">
+                            <i class="fas fa-history me-2"></i>Historial
+                            <span class="badge bg-secondary ms-2" id="badgeHistorial">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item admin-only" role="presentation">
+                        <button class="nav-link" id="todos-tab" data-bs-toggle="tab" 
+                                data-bs-target="#todos" type="button" role="tab">
+                            <i class="fas fa-list me-2"></i>Todos los Préstamos
+                            <span class="badge bg-info ms-2" id="badgeTodos">0</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tabs Content -->
+        <div class="row">
+            <div class="col-12">
+                <div class="tab-content" id="prestamosTabContent">
+                    <!-- Préstamos Activos -->
+                    <div class="tab-pane fade show active" id="activos" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <div id="loadingActivos" class="text-center py-5">
+                                    <div class="loading-spinner"></div>
+                                    <p class="text-muted mt-2">Cargando préstamos activos...</p>
+                                </div>
+                                <div id="prestamosActivosList" class="row g-3">
+                                    <!-- Los préstamos activos se cargarán aquí -->
+                                </div>
+                                <div id="noActivosFound" class="text-center py-5 d-none">
+                                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                                    <h4 class="text-muted">No tienes préstamos activos</h4>
+                                    <p class="text-muted">¡Todo al día! Visita el catálogo para encontrar nuevos libros.</p>
+                                    <a href="libros.html" class="btn btn-primary mt-3">
+                                        <i class="fas fa-book"></i> Explorar Catálogo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Préstamos Vencidos -->
+                    <div class="tab-pane fade" id="vencidos" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <div id="loadingVencidos" class="text-center py-5">
+                                    <div class="loading-spinner"></div>
+                                    <p class="text-muted mt-2">Cargando préstamos vencidos...</p>
+                                </div>
+                                <div id="prestamosVencidosList" class="row g-3">
+                                    <!-- Los préstamos vencidos se cargarán aquí -->
+                                </div>
+                                <div id="noVencidosFound" class="text-center py-5 d-none">
+                                    <i class="fas fa-thumbs-up fa-3x text-success mb-3"></i>
+                                    <h4 class="text-muted">No tienes préstamos vencidos</h4>
+                                    <p class="text-muted">¡Excelente! Mantienes tus préstamos al día.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historial -->
+                    <div class="tab-pane fade" id="historial" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <div id="loadingHistorial" class="text-center py-5">
+                                    <div class="loading-spinner"></div>
+                                    <p class="text-muted mt-2">Cargando historial...</p>
+                                </div>
+                                <div id="prestamosHistorialList" class="row g-3">
+                                    <!-- El historial se cargará aquí -->
+                                </div>
+                                <div id="noHistorialFound" class="text-center py-5 d-none">
+                                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No hay historial de préstamos</h4>
+                                    <p class="text-muted">Tu historial de préstamos aparecerá aquí.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Todos los Préstamos (Admin) -->
+                    <div class="tab-pane fade" id="todos" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <!-- Admin Filters -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <input type="text" class="form-control" id="adminSearch" 
+                                               placeholder="Buscar por libro, usuario...">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="adminEstadoFilter" class="form-label visually-hidden">Filtrar por estado</label>
+                                        <select class="form-select" id="adminEstadoFilter" title="Filtrar por estado">
+                                            <option value="">Todos los estados</option>
+                                            <option value="activo">Activos</option>
+                                            <option value="vencido">Vencidos</option>
+                                            <option value="devuelto">Devueltos</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-outline-primary w-100" onclick="prestamosManager.loadPrestamosAdmin()">
+                                            <i class="fas fa-filter"></i> Filtrar
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="loadingTodos" class="text-center py-5">
+                                    <div class="loading-spinner"></div>
+                                    <p class="text-muted mt-2">Cargando todos los préstamos...</p>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="prestamosAdminTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Libro</th>
+                                                <th>Usuario</th>
+                                                <th>Fecha Préstamo</th>
+                                                <th>Fecha Devolución</th>
+                                                <th>Estado</th>
+                                                <th>Multa</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="prestamosAdminTableBody">
+                                            <!-- Los préstamos admin se cargarán aquí -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div id="noTodosFound" class="text-center py-5 d-none">
+                                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No hay préstamos registrados</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nuevo Préstamo Modal (Admin Only) -->
+    <div class="modal fade" id="nuevoPrestamoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-hand-holding"></i> Nuevo Préstamo
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" title="Cerrar" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="nuevoPrestamoForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="usuarioSelect" class="form-label">Usuario *</label>
+                                <select class="form-select" id="usuarioSelect" required>
+                                    <option value="">Seleccionar usuario...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="libroSelect" class="form-label">Libro *</label>
+                                <select class="form-select" id="libroSelect" required>
+                                    <option value="">Seleccionar libro...</option>
+                                </select>
+                                <div class="form-text" id="disponibilidadText"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fechaPrestamo" class="form-label">Fecha de Préstamo *</label>
+                                <input type="date" class="form-control" id="fechaPrestamo" required 
+                                       value="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fechaDevolucion" class="form-label">Fecha de Devolución *</label>
+                                <input type="date" class="form-control" id="fechaDevolucion" required>
+                                <div class="form-text">Período máximo: 30 días</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="observaciones" class="form-label">Observaciones</label>
+                                <textarea class="form-control" id="observaciones" rows="3" 
+                                          placeholder="Observaciones adicionales..."></textarea>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger mt-3 d-none" id="formError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="crearPrestamoBtn">
+                        <i class="fas fa-save"></i> Crear Préstamo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalles Préstamo Modal -->
+    <div class="modal fade" id="detallesPrestamoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-info-circle"></i> Detalles del Préstamo
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" title="Cerrar" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Información del Libro</h6>
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5 id="detallesLibroTitulo"></h5>
+                                    <p class="text-muted mb-1" id="detallesLibroAutor"></p>
+                                    <p class="mb-0"><strong>ISBN:</strong> <span id="detallesLibroIsbn">N/A</span></p>
+                                    <p class="mb-0"><strong>Categoría:</strong> <span id="detallesLibroCategoria"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Información del Préstamo</h6>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <strong>Estado:</strong>
+                                        <span class="badge float-end" id="detallesEstadoBadge">Activo</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Fecha Préstamo:</strong>
+                                        <span id="detallesFechaPrestamo" class="float-end"></span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Fecha Devolución:</strong>
+                                        <span id="detallesFechaDevolucion" class="float-end"></span>
+                                    </div>
+                                    <div class="mb-2" id="detallesFechaDevolucionRealContainer">
+                                        <strong>Fecha Devolución Real:</strong>
+                                        <span id="detallesFechaDevolucionReal" class="float-end"></span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Días Restantes:</strong>
+                                        <span id="detallesDiasRestantes" class="float-end"></span>
+                                    </div>
+                                    <div class="mb-2" id="detallesMultaContainer" class="d-none">
+                                        <strong>Multa:</strong>
+                                        <span id="detallesMulta" class="float-end text-danger"></span>
+                                    </div>
+                                    <div class="mb-0">
+                                        <strong>Renovaciones:</strong>
+                                        <span id="detallesRenovaciones" class="float-end">0/2</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6>Acciones</h6>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button class="btn btn-outline-primary me-md-2" id="renovarPrestamoBtn">
+                                    <i class="fas fa-redo"></i> Renovar Préstamo
+                                </button>
+                                <button class="btn btn-success" id="devolverPrestamoBtn">
+                                    <i class="fas fa-undo"></i> Devolver Libro
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-book"></i> Biblioteca Digital</h5>
+                    <p class="mb-0">Sistema de gestión bibliotecaria</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">
+                        &copy; 2025 Biblioteca Digital. Todos los derechos reservados.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/prestamos.js"></script>
+</body>
+</html>

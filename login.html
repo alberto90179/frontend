@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Biblioteca Digital</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/custom.css" rel="stylesheet">
+</head>
+<body class="login-body">
+    <div class="container-fluid vh-100">
+        <div class="row h-100">
+            <!-- Left Side - Form -->
+            <div class="col-lg-6 d-flex align-items-center justify-content-center">
+                <div class="login-form-container w-100" style="max-width: 400px;">
+                    <div class="text-center mb-5">
+                        <a href="index.html" class="text-decoration-none">
+                            <h2 class="text-primary fw-bold">
+                                <i class="fas fa-book"></i> Biblioteca Digital
+                            </h2>
+                        </a>
+                        <p class="text-muted">Ingresa a tu cuenta</p>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-envelope"></i>
+                                </span>
+                                <input type="email" class="form-control" id="email" 
+                                       placeholder="tu@email.com" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" id="password" 
+                                       placeholder="Tu contraseña" required>
+                                <button class="btn btn-outline-secondary" type="button" 
+                                        id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">
+                                Recordar sesión
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                        </button>
+
+                        <div class="text-center">
+                            <a href="#" class="text-muted text-decoration-none">
+                                ¿Olvidaste tu contraseña?
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="alert alert-danger mt-3 d-none" id="errorAlert"></div>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted">
+                            ¿No tienes cuenta? 
+                            <a href="#" class="text-primary text-decoration-none" 
+                               data-bs-toggle="modal" data-bs-target="#registerModal">
+                                Regístrate aquí
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Image/Info -->
+            <div class="col-lg-6 login-side d-none d-lg-flex align-items-center justify-content-center">
+                <div class="text-center text-white">
+                    <i class="fas fa-library fa-8x mb-4 opacity-75"></i>
+                    <h2 class="mb-3">Bienvenido de vuelta</h2>
+                    <p class="lead">Accede a tu biblioteca personal y continúa explorando</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Crear Cuenta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label for="regNombre" class="form-label">Nombre completo</label>
+                            <input type="text" class="form-control" id="regNombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="regEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regPassword" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="regPassword" required>
+                            <div class="form-text">
+                                Mínimo 8 caracteres, con mayúsculas, minúsculas, números y símbolos
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regConfirmPassword" class="form-label">Confirmar contraseña</label>
+                            <input type="password" class="form-control" id="regConfirmPassword" required>
+                        </div>
+                        <div class="alert alert-danger d-none" id="registerError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="registerBtn">Registrarse</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>
